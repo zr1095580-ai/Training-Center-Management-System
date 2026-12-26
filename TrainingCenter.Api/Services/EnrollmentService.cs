@@ -1,0 +1,5 @@
+namespace TrainingCenter.Api;
+public class EnrollmentService(TrainingCenterDbContext db){
+public (int Code,string Message,EnrollmentResponseDto? Data) Create(CreateEnrollmentDto d){using var tx=db.Database.BeginTransaction();if(!db.Students.Any(s=>s.Id==d.StudentId))return (404,"Student not found",null);var c=db.Courses.Find(d.CourseId);if(c==null)return (404,"Course not found",null);var active=db.Enrollments.Where(e=>e.CourseId==d.CourseId&&e.Status!=EnrollmentStatus.Cancelled);if(active.Any(e=>e.StudentId==d.StudentId))return (409,"Student already enrolled",null);if(active.Count()>=c.Capacity)return (409,"Course is full",null);var x=new Enrollment{StudentId=d.StudentId,CourseId=d.CourseId,EnrollmentDate=DateTime.UtcNow,Status=EnrollmentStatus.Active};db.Enrollments.Add(x);db.SaveChanges();tx.Commit();return (201,"Enrollment created successfully",new(x.Id,x.StudentId,x.CourseId,x.EnrollmentDate,x.Status));}
+public bool Cancel(int id){var x=db.Enrollments.Find(id);if(x==null)return false;x.Status=EnrollmentStatus.Cancelled;db.SaveChanges();return true;}
+}

@@ -1,0 +1,1 @@
+namespace TrainingCenter.Api; public record AssignInstructorDto(int? InstructorId); public record CourseDetailsDto(int Id,string Title,string Description,int Capacity,DateTime StartDate,DateTime EndDate,int? InstructorId,string? InstructorName,int RegisteredStudentCount);
